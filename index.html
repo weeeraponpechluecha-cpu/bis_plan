@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แผนธุรกิจและกลยุทธ์: Data Analytics Agency</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* CSS สำหรับ Chart Container ตามข้อกำหนด */
+        .chart-container { 
+            position: relative; 
+            width: 100%; 
+            max-width: 800px; 
+            margin-left: auto; 
+            margin-right: auto; 
+            height: 350px; 
+            max-height: 400px; 
+        }
+        @media (min-width: 768px) { 
+            .chart-container { height: 400px; } 
+        }
+        
+        /* Custom styles for interactive elements */
+        .tab-btn.active {
+            border-bottom: 2px solid #4f46e5; /* indigo-600 */
+            color: #4f46e5;
+            font-weight: 600;
+        }
+        .service-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            500: '#14b8a6', // Teal
+                            600: '#0d9488',
+                            900: '#134e4a',
+                        },
+                        accent: {
+                            500: '#6366f1', // Indigo
+                            600: '#4f46e5',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['"Sarabun"', 'sans-serif'], // Thai friendly font
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased">
+
+    <!-- Chosen Palette: Minimalist Slate, Teal (Brand/Growth), and Indigo (Accent/Tech). -->
+    <!-- Application Structure Plan: 
+         1. Hero Section: Highlights core goals (1 to 5 clients).
+         2. Executive Summary & Targets: Introduces the report context.
+         3. Financial Projections (Interactive Chart): Visualizes Setup vs. Maintenance revenue over 2026, allowing toggling to see growth trends.
+         4. Core Services & Value Proposition: Interactive cards explaining the 4 main services.
+         5. Strategic Recommendations (The user's prompt addition): Tabbed interactive section providing expert advice on Options/Upselling, Pricing Strategy, Market Competitors, and Immediate Next Steps.
+         This structure translates a static business plan into an interactive strategic dashboard. -->
+    <!-- Visualization & Content Choices: 
+         - Revenue Growth: Interactive Line/Bar Chart (Chart.js) to compare Setup vs Maintenance. Shows the shift towards recurring revenue.
+         - Services: Grid layout with hover effects to chunk information cleanly without overwhelming the user.
+         - Strategic Advice: Tabbed interface (Vanilla JS) to categorize the extra analysis requested by the user, making it easy to digest.
+         - Icons: Using Unicode emojis to strictly avoid SVG while maintaining visual cues. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <span class="text-2xl font-bold text-accent-600">🚀 Data<span class="text-slate-800">Launchpad</span></span>
+                </div>
+                <div class="flex items-center space-x-4 text-sm font-medium">
+                    <a href="#projections" class="text-slate-600 hover:text-accent-600">เป้าหมาย & รายได้</a>
+                    <a href="#services" class="text-slate-600 hover:text-accent-600">บริการของเรา</a>
+                    <a href="#strategy" class="text-slate-600 hover:text-accent-600">กลยุทธ์ & ก้าวต่อไป</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="bg-gradient-to-br from-slate-900 to-slate-800 text-white py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h1 class="text-4xl md:text-5xl font-bold mb-4 tracking-tight">แผนธุรกิจ Data Analytic Agency</h1>
+            <p class="text-xl text-slate-300 max-w-2xl mx-auto mb-8">
+                เจาะกลุ่มธุรกิจตั้งไข่และทีม Data มือใหม่ เปลี่ยนจากลองผิดลองถูก เป็นการวางระบบที่ได้มาตรฐาน
+            </p>
+            <div class="flex justify-center gap-6">
+                <div class="bg-slate-800/50 p-4 rounded-lg border border-slate-700 backdrop-blur-sm">
+                    <div class="text-brand-500 text-3xl font-bold mb-1">พ.ค. 2026</div>
+                    <div class="text-sm text-slate-400">เป้าหมายลูกค้า 1 รายแรก</div>
+                </div>
+                <div class="bg-slate-800/50 p-4 rounded-lg border border-slate-700 backdrop-blur-sm">
+                    <div class="text-accent-500 text-3xl font-bold mb-1">สิ้นปี 2026</div>
+                    <div class="text-sm text-slate-400">เป้าหมายลูกค้า 5 รายขึ้นไป</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-16">
+
+        <!-- Introduction Context -->
+        <section class="bg-white p-6 md:p-8 rounded-xl shadow-sm border border-slate-100">
+            <h2 class="text-2xl font-bold text-slate-800 mb-4">🎯 บริบทและกลุ่มเป้าหมาย (Target & Positioning)</h2>
+            <p class="text-slate-600 leading-relaxed mb-4">
+                ส่วนนี้แสดงถึงภาพรวมของธุรกิจที่เรากำลังจะสร้างขึ้น โดยเน้นไปที่กลุ่มลูกค้าที่เพิ่งเริ่มต้นสร้างทีม Data หรือจ้างเด็กจบใหม่ที่ยังขาดประสบการณ์ เราจะเข้าไปเป็น <strong>"พี่เลี้ยงและผู้บุกเบิก"</strong> ช่วยวางรากฐานให้พวกเขา เพื่อสร้างความเชื่อมั่นและผูกสัญญาระยะยาว
+            </p>
+            <div class="grid md:grid-cols-3 gap-4 mt-6">
+                <div class="bg-slate-50 p-4 rounded-lg border border-slate-200">
+                    <div class="text-xl mb-2">👥 <strong>กลุ่มลูกค้าหลัก</strong></div>
+                    <p class="text-sm text-slate-600">ธุรกิจเพิ่งเริ่มสร้างทีม Data จ้างเด็กจบใหม่ ต้องการระบบที่ชัดเจนและลดระยะเวลาลองผิดลองถูก</p>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-lg border border-slate-200">
+                    <div class="text-xl mb-2">💰 <strong>โครงสร้างรายได้</strong></div>
+                    <p class="text-sm text-slate-600">1. Setup (เงินก้อน)<br>2. Maintenance (รายเดือน)<br>3. Consulting (รายได้หลักต่อเนื่อง)</p>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-lg border border-slate-200">
+                    <div class="text-xl mb-2">🤝 <strong>ทีมงานที่ต้องการ</strong></div>
+                    <p class="text-sm text-slate-600">Database & Sales, Dashboard & Sales, Finance/PM & Sales (ทุกคนต้องช่วยหาลูกค้าในระยะแรก)</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Financial Projections Dashboard -->
+        <section id="projections" class="space-y-6">
+            <div class="text-center max-w-3xl mx-auto">
+                <h2 class="text-3xl font-bold text-slate-800 mb-2">📈 แผนภาพรายได้ (พ.ค. - ธ.ค. 2026)</h2>
+                <p class="text-slate-600">
+                    แดชบอร์ดนี้แสดงการจำลองรายได้ตาม Action Plan ที่วางไว้ คุณสามารถคลิกปุ่มด้านล่างเพื่อสลับดูแนวโน้มรายได้จากค่า Setup (โปรเจกต์ใหม่) เทียบกับค่า Maintenance (รายได้ประจำ) ซึ่งจะเห็นว่ารายได้ประจำจะกลายเป็นเส้นเลือดใหญ่ในช่วงปลายปี
+                </p>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+                <div class="flex justify-center space-x-2 mb-6">
+                    <button onclick="updateChart('total')" class="px-4 py-2 bg-slate-800 text-white rounded-md text-sm font-medium hover:bg-slate-700 transition">รายได้รวม</button>
+                    <button onclick="updateChart('setup')" class="px-4 py-2 bg-brand-100 text-brand-900 rounded-md text-sm font-medium hover:bg-brand-200 transition">ค่า Setup (30k/งาน)</button>
+                    <button onclick="updateChart('maintenance')" class="px-4 py-2 bg-accent-100 text-accent-900 rounded-md text-sm font-medium hover:bg-accent-200 transition">ค่า Maintenance (15k/เดือน)</button>
+                </div>
+
+                <!-- REQUIRED CHART CONTAINER -->
+                <div class="chart-container">
+                    <canvas id="revenueChart"></canvas>
+                </div>
+                
+                <div class="mt-6 grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                    <div class="p-4 bg-slate-50 rounded-lg">
+                        <div class="text-xs text-slate-500 font-semibold uppercase">ลูกค้ารวมสิ้นปี</div>
+                        <div class="text-2xl font-bold text-slate-800">5 บริษัท</div>
+                    </div>
+                    <div class="p-4 bg-slate-50 rounded-lg">
+                        <div class="text-xs text-slate-500 font-semibold uppercase">รายได้ Setup รวม</div>
+                        <div class="text-2xl font-bold text-brand-600">150,000 ฿</div>
+                    </div>
+                    <div class="p-4 bg-slate-50 rounded-lg">
+                        <div class="text-xs text-slate-500 font-semibold uppercase">รายได้ MA รวม</div>
+                        <div class="text-2xl font-bold text-accent-600">420,000 ฿</div>
+                    </div>
+                    <div class="p-4 bg-slate-50 rounded-lg">
+                        <div class="text-xs text-slate-500 font-semibold uppercase">รายได้ MA/เดือน (ธ.ค.)</div>
+                        <div class="text-2xl font-bold text-slate-800">75,000 ฿</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Core Services -->
+        <section id="services">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-slate-800 mb-2">🛠️ บริการหลัก (Core Services)</h2>
+                <p class="text-slate-600">
+                    บริการของเราถูกออกแบบมาเพื่อแก้ปัญหาเฉพาะจุดของลูกค้าที่ข้อมูลกระจัดกระจายและขาดทิศทาง โดยเน้นให้เกิดผลลัพธ์ที่จับต้องได้จริงสำหรับการตัดสินใจทางธุรกิจ
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6">
+                <!-- Service 1 -->
+                <div class="service-card bg-white p-6 rounded-xl shadow-sm border border-slate-200 transition duration-300">
+                    <div class="text-4xl mb-4">🗄️</div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">Database Setup</h3>
+                    <p class="text-slate-600 mb-4">บริการออกแบบระบบเก็บข้อมูล รวบรวมข้อมูลที่กระจัดกระจายไว้ในที่เดียว (Single Source of Truth) ลดความซ้ำซ้อน ลดงาน Manual</p>
+                    <ul class="text-sm text-slate-500 space-y-1">
+                        <li>• วางโครงสร้าง Data Warehouse เบื้องต้น</li>
+                        <li>• เชื่อมต่อแหล่งข้อมูล (Excel, CRM, POS)</li>
+                    </ul>
+                </div>
+                <!-- Service 2 -->
+                <div class="service-card bg-white p-6 rounded-xl shadow-sm border border-slate-200 transition duration-300">
+                    <div class="text-4xl mb-4">📊</div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">Dashboard / BI</h3>
+                    <p class="text-slate-600 mb-4">สร้าง Power BI Dashboard ที่นำไปใช้ตัดสินใจได้จริง ค้นหา Insights สำคัญ เช่น วิเคราะห์สาเหตุยอดขายตก หรือเทรนด์ลูกค้า</p>
+                    <ul class="text-sm text-slate-500 space-y-1">
+                        <li>• Executive Dashboard สำหรับผู้บริหาร</li>
+                        <li>• Operational Dashboard สำหรับทีมงาน</li>
+                    </ul>
+                </div>
+                <!-- Service 3 -->
+                <div class="service-card bg-white p-6 rounded-xl shadow-sm border border-slate-200 transition duration-300">
+                    <div class="text-4xl mb-4">💡</div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">Data Consulting</h3>
+                    <p class="text-slate-600 mb-4">เป็นที่ปรึกษาช่วยคิดวิเคราะห์ หาแนวทางแก้ไขปัญหาทางธุรกิจด้วย Data เน้นการให้คำแนะนำเชิงกลยุทธ์ที่นำไปทำต่อได้ (Actionable Insights)</p>
+                    <ul class="text-sm text-slate-500 space-y-1">
+                        <li>• ประชุมวิเคราะห์ผลรายเดือน</li>
+                        <li>• เป็นพี่เลี้ยง (Mentor) ให้ทีม Data ของลูกค้า</li>
+                    </ul>
+                </div>
+                <!-- Service 4 -->
+                <div class="service-card bg-white p-6 rounded-xl shadow-sm border border-slate-200 transition duration-300">
+                    <div class="text-4xl mb-4">⚙️</div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">Automation & Segment</h3>
+                    <p class="text-slate-600 mb-4">พัฒนาระบบอัตโนมัติสำหรับการดึงข้อมูล เก็บข้อมูล และระบบแจ้งเตือนต่างๆ รวมถึงการทำ Customer Segmentation</p>
+                    <ul class="text-sm text-slate-500 space-y-1">
+                        <li>• ระบบแจ้งเตือนยอดขายประจำวัน (LINE/Slack)</li>
+                        <li>• จัดกลุ่มลูกค้า (RFM Analysis)</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Strategic Analysis (Prompt Extension) -->
+        <section id="strategy" class="bg-slate-800 rounded-2xl overflow-hidden shadow-lg text-white">
+            <div class="p-6 md:p-8 border-b border-slate-700">
+                <h2 class="text-3xl font-bold mb-2">🧠 บทวิเคราะห์และข้อเสนอแนะเชิงกลยุทธ์</h2>
+                <p class="text-slate-300">
+                    ส่วนนี้คือการต่อยอดจากแผนภาพรวม เพื่อตอบคำถามเรื่อง "จุดที่ต้องคำนึงถึง", "การตั้งราคา/Upsell", "กลยุทธ์ตลาด" และ "Next Steps" ให้คุณนำไปปรับใช้ได้ทันที กรุณาคลิกเลือกแท็บด้านล่าง
+                </p>
+            </div>
+
+            <div class="flex flex-wrap border-b border-slate-700 bg-slate-900/50">
+                <button onclick="switchTab('tab-pricing')" class="tab-btn active flex-1 py-4 px-6 text-center text-sm font-medium hover:bg-slate-800 focus:outline-none transition" id="btn-tab-pricing">
+                    💵 โครงสร้างราคา & Upsell
+                </button>
+                <button onclick="switchTab('tab-market')" class="tab-btn flex-1 py-4 px-6 text-center text-sm font-medium text-slate-400 hover:bg-slate-800 focus:outline-none transition" id="btn-tab-market">
+                    🛡️ กลยุทธ์การตลาด & คู่แข่ง
+                </button>
+                <button onclick="switchTab('tab-risks')" class="tab-btn flex-1 py-4 px-6 text-center text-sm font-medium text-slate-400 hover:bg-slate-800 focus:outline-none transition" id="btn-tab-risks">
+                    ⚠️ ข้อควรระวัง (Risks)
+                </button>
+                <button onclick="switchTab('tab-next')" class="tab-btn flex-1 py-4 px-6 text-center text-sm font-medium text-slate-400 hover:bg-slate-800 focus:outline-none transition" id="btn-tab-next">
+                    🎯 Next Steps (ระยะสั้น)
+                </button>
+            </div>
+
+            <div class="p-6 md:p-8 bg-slate-800">
+                <!-- Tab: Pricing -->
+                <div id="tab-pricing" class="tab-content block">
+                    <h3 class="text-2xl font-bold text-accent-400 mb-4">การตั้งราคาที่สมเหตุสมผล และ Option เก็บเงินเพิ่ม</h3>
+                    <div class="space-y-4">
+                        <div class="bg-slate-700/50 p-4 rounded-lg">
+                            <h4 class="font-bold text-lg mb-2 text-white">การอ้างอิงราคา (Pricing Rationale)</h4>
+                            <p class="text-slate-300 text-sm">
+                                <strong>Setup 30,000 / MA 15,000 ถือว่าเป็นราคาที่ "เจาะตลาด (Penetration)" ได้ดีมาก</strong><br>
+                                เหตุผล: การจ้าง Data Analyst จบใหม่ 1 คน มีต้นทุนเงินเดือนประมาณ 20,000 - 30,000 บาท/เดือน ยังไม่รวมสวัสดิการและเวลาที่ต้องสอนงาน การจ้างเราด้วยงบ 15,000/เดือน ได้ทั้งคนทำและคนวิเคราะห์ระดับ Senior (เป็นทีม) ถือว่าคุ้มค่ามากสำหรับ SME <strong>(จุดนี้ต้องเน้นเวลา Pitching)</strong>
+                            </p>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-4 mt-4">
+                            <div class="border border-slate-600 p-4 rounded-lg">
+                                <h4 class="font-bold text-brand-400 mb-2">Option 1: Data Audit (Pre-Setup)</h4>
+                                <p class="text-slate-300 text-sm">รับประเมินสภาพข้อมูล (Data Health Check) ก่อนเสนอระบบ คิดค่าประเมิน 5,000 - 10,000 บาท (หากลูกค้าซื้อ Setup ค่อยนำไปเป็นส่วนลด)</p>
+                            </div>
+                            <div class="border border-slate-600 p-4 rounded-lg">
+                                <h4 class="font-bold text-brand-400 mb-2">Option 2: Team Training</h4>
+                                <p class="text-slate-300 text-sm">จัด Workshop สอนเด็กจบใหม่ของลูกค้า ให้ใช้ Dashboard หรือทำ Query เบื้องต้น คิดเป็นรายวัน (Day Rate) เช่น 15,000 บาท/วัน</p>
+                            </div>
+                            <div class="border border-slate-600 p-4 rounded-lg">
+                                <h4 class="font-bold text-brand-400 mb-2">Option 3: API Integration ยุ่งยาก</h4>
+                                <p class="text-slate-300 text-sm">หากลูกค้ามีระบบแปลกๆ ที่ไม่มี Standard Connector ต้องเขียน Script ดึงข้อมูล คิด On-top จากค่า Setup พื้นฐาน +15,000 บาท/ระบบ</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab: Market Strategy -->
+                <div id="tab-market" class="tab-content hidden">
+                    <h3 class="text-2xl font-bold text-accent-400 mb-4">กลยุทธ์การตลาดเทียบกับคู่แข่งในตลาด</h3>
+                    <div class="space-y-4 text-slate-300">
+                        <p class="text-sm">ปัจจุบันตลาดนี้มี 2 กลุ่มหลัก: 1. Software House ใหญ่ (แพงไปสำหรับ SME) 2. Freelance เดี่ยว (ราคาถูก แต่ทิ้งงานและสเกลไม่ได้) <strong>เราต้องวางตัวอยู่ตรงกลาง คือ "Boutique Data Agency"</strong></p>
+                        
+                        <ul class="space-y-3 mt-4 text-sm">
+                            <li class="flex items-start">
+                                <span class="mr-2">✔️</span>
+                                <div><strong>Niche Targeting:</strong> อย่าหว่านหาลูกค้าทุกประเภท ให้เลือก 1-2 อุตสาหกรรมในเดือนแรก เช่น "คลินิกความงาม" หรือ "E-Commerce ขายส่ง" เพราะ Data Structure คล้ายกัน ทำซ้ำได้ไว Margin จะสูงขึ้นเมื่อรับลูกค้ารายที่ 2-3</div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="mr-2">✔️</span>
+                                <div><strong>สร้าง Lead Magnet:</strong> ทำ Template Power BI แจกฟรี (เช่น "Dashboard เช็คสต็อกสำหรับร้านค้าออนไลน์") แลกกับอีเมล/เบอร์โทร เพื่อนำมาทำ Sales Call</div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="mr-2">✔️</span>
+                                <div><strong>Case Study is King:</strong> ลูกค้ารายแรกในเดือนพฤษภาคม สำคัญมาก ยอมลดราคาหรือทำงานเกินขอบเขตเพื่อแลกกับ "สิทธิ์ในการนำผลลัพธ์มาเป็น Case Study (ปกปิดข้อมูลตัวเลขจริง)" เพื่อใช้หาลูกค้ารายที่ 2-5</div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Tab: Risks -->
+                <div id="tab-risks" class="tab-content hidden">
+                    <h3 class="text-2xl font-bold text-accent-400 mb-4">จุดที่ต้องคำนึงถึง (Pitfalls to Avoid)</h3>
+                    <div class="grid sm:grid-cols-2 gap-4 text-sm">
+                        <div class="bg-red-900/20 border border-red-500/30 p-4 rounded-lg">
+                            <div class="text-red-400 font-bold mb-1">1. Scope Creep (งานงอก)</div>
+                            <p class="text-slate-300">ลูกค้า SME มักเปลี่ยนความต้องการบ่อย หรือโยนไฟล์ Excel เละๆ มาให้ทำความสะอาด ต้องระบุในสัญญาให้ชัดว่า "รับ Clean Data เดือนละกี่ชั่วโมง" เกินกว่านั้นคิดเป็นรายชั่วโมง (Man-hour)</p>
+                        </div>
+                        <div class="bg-orange-900/20 border border-orange-500/30 p-4 rounded-lg">
+                            <div class="text-orange-400 font-bold mb-1">2. ค่าใช้จ่ายแฝง (Cloud/Tooling)</div>
+                            <p class="text-slate-300">ใครจ่ายค่า Power BI Pro (10$/เดือน)? ใครจ่ายค่า Cloud Server เก็บ Database? ต้องตกลงแต่แรก แนะนำให้ <strong>"ลูกค้าเป็นคนจ่ายค่า License ของตัวเอง"</strong> เราแค่เข้าไปบริหารจัดการ เพื่อไม่ให้เข้าเนื้อเรา</p>
+                        </div>
+                        <div class="bg-yellow-900/20 border border-yellow-500/30 p-4 rounded-lg">
+                            <div class="text-yellow-400 font-bold mb-1">3. กฎหมาย PDPA</div>
+                            <p class="text-slate-300">การเข้าถึงข้อมูลลูกค้า (Customer Data) ต้องมีการเซ็นสัญญา NDA (Non-Disclosure Agreement) และสัญญาประมวลผลข้อมูลส่วนบุคคล (DPA) เพื่อป้องกันการถูกฟ้องร้อง</p>
+                        </div>
+                        <div class="bg-blue-900/20 border border-blue-500/30 p-4 rounded-lg">
+                            <div class="text-blue-400 font-bold mb-1">4. ขาดคน (Bottleneck)</div>
+                            <p class="text-slate-300">หากได้ลูกค้า 5 รายพร้อมกัน ทีมที่มีแค่ 3 คน (ที่ต้องขายด้วย) จะทำไม่ทัน ต้องมีงบสำหรับจ้าง Outsource หรือ Freelance เฉพาะงาน Data Prep เตรียมไว้</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab: Next Steps -->
+                <div id="tab-next" class="tab-content hidden">
+                    <h3 class="text-2xl font-bold text-accent-400 mb-4">🔥 Next Step ระยะสั้น (ต้องเร่งทำใน 30 วันนี้)</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center p-3 bg-slate-700/50 rounded-lg border-l-4 border-brand-500">
+                            <div class="text-2xl mr-4">1️⃣</div>
+                            <div>
+                                <h4 class="font-bold text-white">สร้าง Mockup / Portfolio เสมือนจริง</h4>
+                                <p class="text-slate-300 text-sm">สร้าง Dashboard สวยๆ จาก Dummy Data ของอุตสาหกรรมเป้าหมาย (เช่น ยอดขายออนไลน์) เอาไว้ใช้เปิดให้ลูกค้าดูตอน Pitching (ไม่มีของโชว์ ขายงาน Data ยากมาก)</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center p-3 bg-slate-700/50 rounded-lg border-l-4 border-brand-500">
+                            <div class="text-2xl mr-4">2️⃣</div>
+                            <div>
+                                <h4 class="font-bold text-white">ร่างโครงสร้างสัญญาและขอบเขตงาน (SOW)</h4>
+                                <p class="text-slate-300 text-sm">ร่าง Scope ให้ชัดว่า Setup 30k ได้กี่ Dashboard? Database ขนาดไหน? และ Maintenance 15k ทำอะไรให้บ้าง (เช่น Report เดือนละ 1 ครั้ง, สรุป Insight 1 หน้า)</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center p-3 bg-slate-700/50 rounded-lg border-l-4 border-brand-500">
+                            <div class="text-2xl mr-4">3️⃣</div>
+                            <div>
+                                <h4 class="font-bold text-white">ลิสต์รายชื่อลูกค้าเป้าหมาย 50 ที่แรก</h4>
+                                <p class="text-slate-300 text-sm">หาชื่อบริษัท SME ที่มีแนวโน้มกำลังเติบโต (ดูจากการรับสมัครงานหา Data Analyst ระดับ Junior) แล้วโทรเข้าไปเสนอตัวเป็นทางเลือกที่คุ้มกว่าการจ้างคน</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-slate-900 text-slate-400 py-8 text-center text-sm">
+        <p>© 2026 Data Analytic Agency Business Plan Interactive Report</p>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // Data Storage
+        const chartData = {
+            labels: ['พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'],
+            setup: [30000, 30000, 30000, 0, 30000, 30000, 0, 0],
+            maintenance: [15000, 30000, 45000, 45000, 60000, 75000, 75000, 75000],
+            total: []
+        };
+
+        // Calculate Total
+        for (let i = 0; i < chartData.setup.length; i++) {
+            chartData.total.push(chartData.setup[i] + chartData.maintenance[i]);
+        }
+
+        let currentChartMode = 'total';
+        let myChart = null;
+
+        // Initialize Chart
+        function initChart() {
+            const ctx = document.getElementById('revenueChart').getContext('2d');
+            
+            Chart.defaults.font.family = '"Sarabun", sans-serif';
+            Chart.defaults.color = '#64748b'; // slate-500
+
+            myChart = new Chart(ctx, {
+                type: 'bar', // Using bar chart as base, overlaying line for total
+                data: getChartDataConfig(currentChartMode),
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false, // Critical for container to control height
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    plugins: {
+                        legend: { position: 'top' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) { label += ': '; }
+                                    if (context.parsed.y !== null) {
+                                        label += new Intl.NumberFormat('th-TH', { style: 'currency', currency: 'THB', maximumFractionDigits: 0 }).format(context.parsed.y);
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#e2e8f0' },
+                            ticks: {
+                                callback: function(value) {
+                                    return value / 1000 + 'k';
+                                }
+                            }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Generate data configuration based on selected mode
+        function getChartDataConfig(mode) {
+            const setupDataset = {
+                label: 'Setup (เงินก้อน)',
+                data: chartData.setup,
+                backgroundColor: 'rgba(20, 184, 166, 0.7)', // brand-500
+                borderColor: '#0d9488',
+                borderWidth: 1,
+                stack: 'Stack 0',
+            };
+            const maintenanceDataset = {
+                label: 'Maintenance (รายเดือน)',
+                data: chartData.maintenance,
+                backgroundColor: 'rgba(99, 102, 241, 0.7)', // accent-500
+                borderColor: '#4f46e5',
+                borderWidth: 1,
+                stack: 'Stack 0',
+            };
+            const totalLineDataset = {
+                type: 'line',
+                label: 'รายได้รวม',
+                data: chartData.total,
+                borderColor: '#1e293b', // slate-800
+                backgroundColor: '#1e293b',
+                borderWidth: 2,
+                fill: false,
+                tension: 0.3,
+                pointBackgroundColor: '#fff',
+                pointBorderColor: '#1e293b',
+                pointBorderWidth: 2,
+                pointRadius: 4,
+            };
+
+            if (mode === 'setup') {
+                return { labels: chartData.labels, datasets: [setupDataset] };
+            } else if (mode === 'maintenance') {
+                return { labels: chartData.labels, datasets: [maintenanceDataset] };
+            } else {
+                return { labels: chartData.labels, datasets: [setupDataset, maintenanceDataset, totalLineDataset] };
+            }
+        }
+
+        // Update Chart on button click
+        window.updateChart = function(mode) {
+            currentChartMode = mode;
+            myChart.data = getChartDataConfig(mode);
+            myChart.update();
+        };
+
+        // Tab Switching Logic
+        window.switchTab = function(tabId) {
+            // Hide all contents
+            document.querySelectorAll('.tab-content').forEach(el => {
+                el.classList.remove('block');
+                el.classList.add('hidden');
+            });
+            // Show selected content
+            document.getElementById(tabId).classList.remove('hidden');
+            document.getElementById(tabId).classList.add('block');
+
+            // Reset button styles
+            document.querySelectorAll('.tab-btn').forEach(el => {
+                el.classList.remove('active', 'text-white', 'border-b', 'border-accent-600');
+                el.classList.add('text-slate-400');
+                el.style.borderBottom = 'none';
+                el.style.color = '#94a3b8'; // text-slate-400
+                el.style.fontWeight = '500';
+            });
+            
+            // Set active button style
+            const activeBtn = document.getElementById('btn-' + tabId);
+            activeBtn.classList.add('active');
+            activeBtn.style.color = '#4f46e5'; // text-accent-600
+            activeBtn.style.borderBottom = '2px solid #4f46e5';
+            activeBtn.style.fontWeight = '600';
+        };
+
+        // Initialize on load
+        window.onload = function() {
+            initChart();
+        };
+    </script>
+</body>
+</html>
